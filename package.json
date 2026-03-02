@@ -2,6 +2,9 @@
   "name": "web-app",
   "version": "1.0.0",
   "type": "module",
+  "scripts": {
+    "start": "node server/server.mjs"
+  },
   "dependencies": {
     "@adminjs/express": "^6.1.1",
     "@adminjs/mongoose": "^4.1.0",
