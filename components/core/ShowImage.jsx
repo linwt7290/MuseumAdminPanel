@@ -1,8 +1,8 @@
 // ShowImage.jsx
-// 通用图片展示组件，支持 grid/carousel/single 三种模式
+// image display component — supports grid, carousel, and single mode
 import React, { useState } from 'react';
 
-// 从 record.params 提取扁平化数组
+// pull array out of flattened record.params
 const extractArray = (params, fieldName) => {
   if (Array.isArray(params?.[fieldName])) return params[fieldName];
   const arr = [];
@@ -14,7 +14,7 @@ const extractArray = (params, fieldName) => {
   return arr;
 };
 
-// 标题样式
+// shared title style
 const titleStyle = (color) => ({
   fontSize: '16px',
   fontWeight: '600',
@@ -24,14 +24,14 @@ const titleStyle = (color) => ({
   paddingLeft: '12px',
 });
 
-// 网格模式
+// grid mode — shows all images side by side
 const GridMode = ({ urls }) => (
   <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
     {urls.map((url, i) => (
       <img
         key={i}
         src={url}
-        alt={`图片 ${i + 1}`}
+        alt={`Image ${i + 1}`}
         style={{
           height: '200px',
           width: 'auto',
@@ -54,7 +54,7 @@ const GridMode = ({ urls }) => (
   </div>
 );
 
-// 轮播模式
+// carousel mode — one image at a time with prev/next buttons
 const CarouselMode = ({ urls }) => {
   const [index, setIndex] = useState(0);
   const btnStyle = (disabled) => ({
@@ -83,7 +83,7 @@ const CarouselMode = ({ urls }) => {
   );
 };
 
-// 单图模式
+// single mode — fixed size box, one image only
 const SingleMode = ({ url, size = 200 }) => (
   <div style={{
     width: size,
@@ -100,7 +100,7 @@ const SingleMode = ({ url, size = 200 }) => (
   </div>
 );
 
-// 通用图片展示组件
+// the main component — picks which mode to use
 const ShowImageBase = ({
   record,
   fieldName,
@@ -131,7 +131,7 @@ const ShowImageBase = ({
   );
 };
 
-// 预设组件
+// preset components
 export const ShowImage = (props) => (
   <ShowImageBase {...props} fieldName="imageUrls" title="Image" color="#3f51b5" mode="grid" />
 );

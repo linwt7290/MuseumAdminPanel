@@ -1,5 +1,5 @@
 // marker.jsx
-// Marker展示组件，包含评分检查功能
+// show marker image + check its Vuforia tracking rating
 import { useState } from 'react';
 
 const ShowMarker = ({ record }) => {
@@ -37,7 +37,7 @@ const ShowMarker = ({ record }) => {
     }
   };
 
-  // 渲染星星评分
+  // draw star rating icons
   const renderStars = (rating) => {
     if (rating === null || rating === undefined) return null;
     const stars = [];
@@ -64,7 +64,7 @@ const ShowMarker = ({ record }) => {
         Marker
       </h3>
 
-      {/* Marker 图片 */}
+      {/* marker image */}
       {markerImageUrl ? (
         <div style={{
           width: 200,
@@ -88,7 +88,7 @@ const ShowMarker = ({ record }) => {
         <p style={{ color: '#999', marginBottom: '16px' }}>No marker image available</p>
       )}
 
-      {/* 评分区域 */}
+      {/* rating section */}
       {targetId && (
         <div style={{
           padding: '12px',
@@ -96,7 +96,7 @@ const ShowMarker = ({ record }) => {
           borderRadius: '8px',
           maxWidth: '300px',
         }}>
-          {/* 显示评分结果 - 处理中时不显示 */}
+          {/* show rating — hide while still processing */}
           {rating !== null && status !== 'processing' && (
             <div style={{ marginBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -107,7 +107,7 @@ const ShowMarker = ({ record }) => {
             </div>
           )}
 
-          {/* 显示状态 */}
+          {/* show status if not success */}
           {status && status !== 'success' && (
             <div style={{
               marginBottom: '12px',
@@ -121,7 +121,7 @@ const ShowMarker = ({ record }) => {
             </div>
           )}
 
-          {/* 显示错误 */}
+          {/* show error message */}
           {error && (
             <div style={{
               marginBottom: '12px',
@@ -135,7 +135,7 @@ const ShowMarker = ({ record }) => {
             </div>
           )}
 
-          {/* Check Rating 按钮 */}
+          {/* check rating button */}
           <button
             type="button"
             onClick={handleCheckRating}

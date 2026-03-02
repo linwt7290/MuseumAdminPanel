@@ -1,7 +1,7 @@
 //upload-image.jsx
 import React, { useState, useEffect, useRef } from "react";
 
-// 格式化文件大小
+// format bytes to a readable size string
 const formatFileSize = (bytes) => {
   if (!bytes) return '';
   if (bytes < 1024) return bytes + ' B';
@@ -12,17 +12,17 @@ const formatFileSize = (bytes) => {
 const UploadImage = (props) => {
   const { onChange, property, record } = props;
 
-  // images 状态：统一管理所有图片（新的和已有的）
-  // 格式：[{ file, previewUrl, isNew, fileSize }]
+  // holds all images — both existing and newly picked ones
+  // each item: { file, previewUrl, isNew, fileSize }
   const [images, setImages] = useState([]);
   const [deletedImageUrls, setDeletedImageUrls] = useState([]);
   const [initialized, setInitialized] = useState(false);
 
-  // 使用 ref 来存储 onChange，避免 useEffect 依赖问题
+  // store onChange in a ref so useEffect doesn't re-run when it changes
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  // 初始化：加载已有图片数据
+  // on mount, load existing images from record
   useEffect(() => {
     if (initialized) return;
 
@@ -30,7 +30,7 @@ const UploadImage = (props) => {
 
     let existingImages = [];
 
-    // 方法1: 从 images 数组读取（字符串数组）
+    // option 1: images field is already a proper array
     if (Array.isArray(record?.params?.images) && record.params.images.length > 0) {
       existingImages = record.params.images.map((url) => ({
         file: null,
@@ -39,7 +39,7 @@ const UploadImage = (props) => {
       }));
       console.log("📸 Loaded from images array:", existingImages);
     } else {
-      // 方法2: 从扁平化的 images 数据重建
+      // option 2: images stored as flattened keys like images.0, images.1
       let i = 0;
       while (record?.params?.[`images.${i}`]) {
         existingImages.push({
@@ -59,11 +59,11 @@ const UploadImage = (props) => {
     setInitialized(true);
   }, [record, initialized]);
 
-  // 当 images 状态改变时，同步 imagesData 和文件列表到 AdminJS
+  // whenever images changes, sync data back to AdminJS
   useEffect(() => {
     if (!initialized) return;
 
-    // 构建要传递给后端的数据
+    // build the data object to send to the backend
     const imagesData = images.map((img) => ({
       url: img.isNew ? "" : img.previewUrl,
       isNew: img.isNew,
@@ -73,12 +73,11 @@ const UploadImage = (props) => {
     console.log("📸 Syncing imagesData:", jsonData);
 
     if (onChangeRef.current) {
-      // 传递 images 数据（JSON 字符串）
+      // pass images metadata as a JSON string
       onChangeRef.current("imagesData", jsonData);
 
-      // 按顺序索引逐一注册新图片文件到 AdminJS
-      // 这样服务端 payload 中会有 uploadImages.0, uploadImages.1 等独立键
-      // 同时保证删除图片后索引始终连续，不会错位
+      // register each new file with its index so server gets uploadImages.0, uploadImages.1, etc.
+      // index stays sequential even after deletions — no gaps
       const newImages = images.filter((img) => img.isNew);
       newImages.forEach((img, i) => {
         if (img.file) {
@@ -88,15 +87,15 @@ const UploadImage = (props) => {
     }
   }, [images, initialized]);
 
-  // 处理新图片上传
+  // handle file input change
   const handleChange = (event) => {
     const files = Array.from(event.target.files);
     console.log("📸 Files selected:", files.length);
 
     if (files.length === 0) return;
 
-    // 为每个文件创建预览并添加到 images 数组
-    // 注意：不在此处调用 onChange 注册文件，改由下方 useEffect 在文件读取完成后按顺序索引注册
+    // create a preview for each file and add to state
+    // don't register files here — let the useEffect handle it after reading is done
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -119,16 +118,16 @@ const UploadImage = (props) => {
       reader.readAsDataURL(file);
     });
 
-    // 清空 input 以允许选择相同文件
+    // reset input so the same file can be picked again
     event.target.value = "";
   };
 
-  // 处理删除图片
+  // handle image deletion
   const handleDeleteImage = (index) => {
     const imageToDelete = images[index];
 
     if (!imageToDelete.isNew) {
-      // 已有图片：记录需要从 Cloudinary 删除的 URL
+      // existing image — track the URL so we can delete it from Cloudinary later
       const newDeletedUrls = [...deletedImageUrls, imageToDelete.previewUrl];
       setDeletedImageUrls(newDeletedUrls);
       if (onChangeRef.current) {
@@ -136,11 +135,11 @@ const UploadImage = (props) => {
       }
     }
 
-    // 从 images 数组中移除
+    // remove from state
     setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // 计算已有图片和新图片
+  // split into existing vs newly added
   const existingImages = images.filter((img) => !img.isNew);
   const newImages = images.filter((img) => img.isNew);
 
@@ -161,7 +160,7 @@ const UploadImage = (props) => {
         {property.label || "Upload Images"}
       </label>
 
-      {/* 上传按钮 */}
+      {/* upload button */}
       <label
         htmlFor="upload-image"
         style={{
@@ -186,7 +185,7 @@ const UploadImage = (props) => {
         style={{ display: "none" }}
       />
 
-      {/* 文件大小限制提示 */}
+      {/* size limit warning */}
       <div style={{
         fontSize: "12px",
         color: "#f44336",
@@ -195,7 +194,7 @@ const UploadImage = (props) => {
         * Image size must not exceed 10MB
       </div>
 
-      {/* 显示已有图片 */}
+      {/* existing images */}
       {existingImages.length > 0 && (
         <div style={{ marginBottom: "10px" }}>
           <div
@@ -264,7 +263,7 @@ const UploadImage = (props) => {
         </div>
       )}
 
-      {/* 显示新上传的图片预览 */}
+      {/* preview of newly added images */}
       {newImages.length > 0 && (
         <div>
           <div
@@ -301,7 +300,7 @@ const UploadImage = (props) => {
                       display: "block",
                     }}
                   />
-                  {/* 文件大小显示 */}
+                  {/* file size badge */}
                   {img.fileSize && (
                     <div
                       style={{

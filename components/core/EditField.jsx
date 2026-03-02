@@ -1,8 +1,8 @@
 // EditField.jsx
-// 通用编辑字段组件
+// reusable edit field component
 import React from 'react';
 
-// 颜色主题
+// color theme
 const COLORS = {
   green: '#4caf50',
   orange: '#ff9800',
@@ -17,7 +17,7 @@ const FOCUS_SHADOWS = {
   '#2196f3': 'rgba(33, 150, 243, 0.1)',
 };
 
-// 通用编辑组件
+// the main component
 const EditField = ({
   onChange,
   property,
@@ -91,7 +91,7 @@ const EditField = ({
   );
 };
 
-// 预设组件
+// preset components
 export const EditTitle = (props) => (
   <EditField {...props} fieldName="title" title="Title" color="green" placeholder="Enter title..." required />
 );

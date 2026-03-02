@@ -33,6 +33,7 @@ const vuforiaAPI = initializeVuforia(
 )
 
 const adminJs = createAdminJS(vuforiaAPI)
+await adminJs.initialize()
 const adminRouter = AdminJSExpress.buildRouter(adminJs)
 
 app.use(adminJs.options.rootPath, adminRouter)

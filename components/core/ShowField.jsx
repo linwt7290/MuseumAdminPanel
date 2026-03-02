@@ -1,8 +1,8 @@
 // ShowField.jsx
-// 通用展示字段组件
+// reusable show field component
 import React from 'react';
 
-// 颜色主题
+// color theme
 const COLORS = {
   green: '#4caf50',
   orange: '#ff9800',
@@ -10,7 +10,7 @@ const COLORS = {
   blue: '#2196f3',
 };
 
-// 内容样式变体
+// two layout styles for the content area
 const VARIANTS = {
   inline: {
     fontSize: '14px',
@@ -34,7 +34,7 @@ const VARIANTS = {
   },
 };
 
-// 日期格式化
+// format date to a readable string
 export const formatDate = (dateString) => {
   if (!dateString) return null;
   const date = new Date(dateString);
@@ -48,7 +48,7 @@ export const formatDate = (dateString) => {
   });
 };
 
-// 通用展示组件
+// the main component
 const ShowField = ({
   record,
   fieldName,
@@ -82,7 +82,7 @@ const ShowField = ({
   );
 };
 
-// 预设组件
+// preset components with fixed settings
 export const ShowTitle = (props) => (
   <ShowField {...props} fieldName="title" title="Title" color="green" variant="inline" />
 );
