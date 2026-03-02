@@ -1,4 +1,6 @@
 AdminJS.UserComponents = {}
+import Dashboard from '../components/dashboard/index'
+AdminJS.UserComponents.Dashboard = Dashboard
 import UploadImage from '../components/upload/image'
 AdminJS.UserComponents.UploadImage = UploadImage
 import UploadMarker from '../components/upload/marker'

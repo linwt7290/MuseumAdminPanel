@@ -10,6 +10,12 @@ export function setupComponents() {
   const componentLoader = new ComponentLoader()
 
   const Components = {
+    // dashboard
+    Dashboard: componentLoader.add(
+      'Dashboard',
+      path.resolve(__dirname, '../../components/dashboard/index.jsx')
+    ),
+
     // upload components
     UploadImage: componentLoader.add(
       'UploadImage',

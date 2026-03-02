@@ -2,6 +2,8 @@ import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
 import AdminJSExpress from '@adminjs/express'
+import { fileURLToPath } from 'url'
+import { join, dirname } from 'path'
 
 import { applyMongoosePatches } from './utils/mongoosePatches.mjs'
 import { connectDatabase } from './config/database.mjs'
@@ -18,6 +20,8 @@ await applyMongoosePatches()
 const app = express()
 app.use(cors())
 app.use(express.json())
+const __dirname = dirname(fileURLToPath(import.meta.url))
+app.use('/public', express.static(join(__dirname, 'public')))
 
 await connectDatabase(process.env.MONGODB_URI)
 
@@ -34,7 +38,25 @@ const vuforiaAPI = initializeVuforia(
 
 const adminJs = createAdminJS(vuforiaAPI)
 await adminJs.initialize()
-const adminRouter = AdminJSExpress.buildRouter(adminJs)
+const adminRouter = AdminJSExpress.buildAuthenticatedRouter(
+  adminJs,
+  {
+    authenticate: async (email, password) => {
+      if (email === process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD) {
+        return { email }
+      }
+      return null
+    },
+    cookieName: 'adminjs',
+    cookiePassword: process.env.ADMIN_COOKIE_SECRET,
+  },
+  null,
+  {
+    resave: false,
+    saveUninitialized: true,
+    secret: process.env.ADMIN_COOKIE_SECRET,
+  }
+)
 
 app.use(adminJs.options.rootPath, adminRouter)
 app.use('/', exhibitsRoutes)
