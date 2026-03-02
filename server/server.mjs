@@ -39,7 +39,7 @@ const adminRouter = AdminJSExpress.buildRouter(adminJs)
 app.use(adminJs.options.rootPath, adminRouter)
 app.use('/', exhibitsRoutes)
 
-const PORT = 5000
+const PORT = process.env.PORT || 5000
 app.listen(PORT, () => {
   console.log(`Server: http://localhost:${PORT}`)
   console.log(`Admin: http://localhost:${PORT}/admin`)
