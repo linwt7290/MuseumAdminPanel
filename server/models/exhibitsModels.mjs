@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 
 const ExhibitsSchema = new mongoose.Schema({
-  title: { type: String, required: true, unique: true },
+  title: { type: String, required: true },
   introduction: String,
 
   // array of Cloudinary image URLs

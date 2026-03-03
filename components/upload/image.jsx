@@ -26,7 +26,7 @@ const UploadImage = (props) => {
   useEffect(() => {
     if (initialized) return;
 
-    console.log("📸 Initializing upload-image, record:", record?.params);
+    console.log("Initializing upload-image, record:", record?.params);
 
     let existingImages = [];
 
@@ -37,7 +37,7 @@ const UploadImage = (props) => {
         previewUrl: url,
         isNew: false,
       }));
-      console.log("📸 Loaded from images array:", existingImages);
+      console.log("Loaded from images array:", existingImages);
     } else {
       // option 2: images stored as flattened keys like images.0, images.1
       let i = 0;
@@ -51,7 +51,7 @@ const UploadImage = (props) => {
       }
 
       if (existingImages.length > 0) {
-        console.log("📸 Loaded from flattened images:", existingImages);
+        console.log("Loaded from flattened images:", existingImages);
       }
     }
 
@@ -90,7 +90,7 @@ const UploadImage = (props) => {
   // handle file input change
   const handleChange = (event) => {
     const files = Array.from(event.target.files);
-    console.log("📸 Files selected:", files.length);
+    console.log("Files selected:", files.length);
 
     if (files.length === 0) return;
 
@@ -99,7 +99,7 @@ const UploadImage = (props) => {
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onload = (e) => {
-        console.log("📸 File read complete:", file.name);
+        console.log("File read complete:", file.name);
         setImages((prev) => {
           const newImages = [
             ...prev,
@@ -111,7 +111,7 @@ const UploadImage = (props) => {
               fileName: file.name,
             },
           ];
-          console.log("📸 Updated images state:", newImages.length, "images");
+          console.log("Updated images state:", newImages.length, "images");
           return newImages;
         });
       };

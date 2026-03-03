@@ -1,5 +1,5 @@
 // ShowImage.jsx
-// image display component — supports grid, carousel, and single mode
+// carousel image display component
 import React, { useState } from 'react';
 
 // pull array out of flattened record.params
@@ -23,36 +23,6 @@ const titleStyle = (color) => ({
   borderLeft: `4px solid ${color}`,
   paddingLeft: '12px',
 });
-
-// grid mode — shows all images side by side
-const GridMode = ({ urls }) => (
-  <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
-    {urls.map((url, i) => (
-      <img
-        key={i}
-        src={url}
-        alt={`Image ${i + 1}`}
-        style={{
-          height: '200px',
-          width: 'auto',
-          borderRadius: '8px',
-          border: '1px solid #ddd',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-          transition: 'transform 0.2s, box-shadow 0.2s',
-          cursor: 'pointer',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.transform = 'translateY(-2px)';
-          e.currentTarget.style.boxShadow = '0 4px 12px rgba(0,0,0,0.15)';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.transform = 'translateY(0)';
-          e.currentTarget.style.boxShadow = '0 2px 4px rgba(0,0,0,0.1)';
-        }}
-      />
-    ))}
-  </div>
-);
 
 // carousel mode — one image at a time with prev/next buttons
 const CarouselMode = ({ urls }) => {
@@ -83,65 +53,30 @@ const CarouselMode = ({ urls }) => {
   );
 };
 
-// single mode — fixed size box, one image only
-const SingleMode = ({ url, size = 200 }) => (
-  <div style={{
-    width: size,
-    height: size,
-    borderRadius: '8px',
-    border: '2px solid #000',
-    overflow: 'hidden',
-    backgroundColor: '#fafafa',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }}>
-    <img src={url} alt="Image" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-  </div>
-);
-
-// the main component — picks which mode to use
+// the main component
 const ShowImageBase = ({
   record,
   fieldName,
   title,
   color = '#3f51b5',
-  mode = 'grid',
-  size,
   emptyText = 'No images available',
 }) => {
-  const isSingle = mode === 'single';
-  const urls = isSingle
-    ? [record?.params?.[fieldName]].filter(Boolean)
-    : extractArray(record?.params, fieldName);
+  const urls = extractArray(record?.params, fieldName);
 
   return (
     <div style={{ marginBottom: '24px' }}>
       <h3 style={titleStyle(color)}>{title}</h3>
       {urls.length === 0 ? (
         <p style={{ color: '#999' }}>{emptyText}</p>
-      ) : mode === 'grid' ? (
-        <GridMode urls={urls} />
-      ) : mode === 'carousel' ? (
-        <CarouselMode urls={urls} />
       ) : (
-        <SingleMode url={urls[0]} size={size} />
+        <CarouselMode urls={urls} />
       )}
     </div>
   );
 };
 
-// preset components
-export const ShowImage = (props) => (
-  <ShowImageBase {...props} fieldName="imageUrls" title="Image" color="#3f51b5" mode="grid" />
-);
-
 export const ShowImages = (props) => (
-  <ShowImageBase {...props} fieldName="images" title="Images" color="#3f51b5" mode="carousel" />
-);
-
-export const ShowMarker = (props) => (
-  <ShowImageBase {...props} fieldName="markerImageUrl" title="Marker" color="#f44336" mode="single" size={200} emptyText="No marker image available" />
+  <ShowImageBase {...props} fieldName="images" title="Images" color="#3f51b5" />
 );
 
 export default ShowImageBase;

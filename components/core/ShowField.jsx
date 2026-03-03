@@ -38,7 +38,7 @@ const VARIANTS = {
 export const formatDate = (dateString) => {
   if (!dateString) return null;
   const date = new Date(dateString);
-  return date.toLocaleString('zh-CN', {
+  return date.toLocaleString({
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

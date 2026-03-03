@@ -1,314 +1,474 @@
-# Web App 项目文档
+# Exhibit Management System - Backend Service
 
-## 📋 项目简介
+## About This Project
 
-这是一个基于 Node.js + Express + AdminJS + MongoDB 的展品管理系统，提供管理后台和 REST API 接口。支持图片上传到 Cloudinary 和 AR Marker 上传到 Vuforia。
+This project is an AR guide system built for Narrow Gauge Railway Museum.
 
-## 🏗️ 项目架构
+Traditional museum exhibit boards are static — visitors just read text passively, which isn't very engaging or immersive. The goal of this project is to let visitors use their phone or tablet to scan an AR Marker next to an exhibit, which then triggers AR content showing images and descriptions in a more interactive and visual way.
 
-本项目包含两个主要功能模块：
+The backend has two main responsibilities:
 
-1. **AdminJS 管理后台** (`http://localhost:5000/admin`)
-   - 提供网页管理界面
-   - 管理展品数据（增删改查）
-   - 上传图片和 AR Marker
+- **Admin Panel**: Used by museum staff to add new exhibits or update existing ones (images and descriptions) at any time. Changes take effect immediately — no need to rebuild or redeploy the app.
+- **REST API**: Used by the Unity client. When a visitor scans a Marker, the client fetches the corresponding exhibit data. The data is cached on the device, so if the same exhibit is scanned again, it loads from cache and only re-fetches if the server data has been updated. This cuts down on unnecessary network traffic.
 
-2. **REST API** (`http://localhost:5000/get`)
-   - 提供数据接口给外部客户端（Unity、移动端等）
-   - 返回 JSON 格式的展品数据
+This design ensures exhibit info is always shown quickly and that visitors always see the latest content.
+
+Built with Node.js + Express + AdminJS + MongoDB. Images are stored on Cloudinary, and AR Marker recognition is handled by Vuforia.
 
 ---
 
-## 📁 项目文件结构
+## Architecture
+
+The admin panel and API service run in the same Node.js process. The main reason is that they share the same database and third-party service configs, and keeping them together makes deployment simpler.
+
+**Two modules:**
+
+1. **AdminJS Admin Panel** — A web UI for admins to create, read, update, and delete exhibits, and upload images and AR Markers
+2. **REST API** — Called by the Unity client, returns exhibit data in JSON format
+
+---
+
+## File Structure
 
 ```
 web-app/
-├── components/                    # AdminJS 前端组件（React/JSX）
-│   ├── upload-image.jsx          # 多图片上传组件
-│   ├── show-image.jsx            # 图片展示组件
-│   ├── upload-marker.jsx         # AR Marker 上传组件
-│   └── show-marker.jsx           # AR Marker 展示组件
+├── components/                    # AdminJS frontend components (React/JSX)
+│   ├── core/                     # Base reusable components (used by other components)
+│   │   ├── EditField.jsx         # Generic editable field
+│   │   ├── ShowField.jsx         # Generic read-only field display
+│   │   └── ShowImage.jsx         # Generic image display
+│   │
+│   ├── dashboard/
+│   │   └── index.jsx             # Custom admin panel homepage
+│   │
+│   ├── edit/                     # Components used on edit pages
+│   │   ├── title.jsx             # Exhibit title input
+│   │   └── introduction.jsx      # Exhibit description textarea
+│   │
+│   ├── show/                     # Components used on show/detail pages
+│   │   ├── title.jsx             # Display exhibit title
+│   │   ├── introduction.jsx      # Display exhibit description
+│   │   ├── updated-at.jsx        # Display last updated time
+│   │   ├── images.jsx            # Display multiple images in a carousel
+│   │   └── marker.jsx            # Display Marker image + Vuforia rating check button
+│   │
+│   └── upload/                   # Upload components
+│       ├── image.jsx             # Multi-image upload (with preview, delete, and file size indicator)
+│       └── marker.jsx            # Single AR Marker image upload (with preview)
 │
-├── server/                        # 服务端代码
-│   ├── server.mjs                # 🚀 主入口文件
+├── server/                        # Server-side code
+│   ├── server.mjs                # Main entry point
 │   │
-│   ├── config/                   # 配置模块
-│   │   ├── database.mjs          # MongoDB 数据库连接配置
-│   │   ├── cloudinary.mjs        # Cloudinary 图片存储配置
-│   │   └── vuforia.mjs           # Vuforia AR 云识别配置
+│   ├── config/                   # Config modules
+│   │   ├── database.mjs          # MongoDB connection config
+│   │   ├── cloudinary.mjs        # Cloudinary image storage config
+│   │   └── vuforia.mjs           # Vuforia AR cloud recognition config
 │   │
-│   ├── models/                   # 数据模型（Mongoose Schema）
-│   │   └── exhibitsModels.mjs    # 展品数据模型
+│   ├── models/                   # Data models (Mongoose Schema)
+│   │   └── exhibitsModels.mjs    # Exhibit data model
 │   │
-│   ├── controllers/              # 控制器（API 业务逻辑）
-│   │   └── exhibitsControllers.mjs  # 展品数据 API 控制器
+│   ├── controllers/              # Controllers (API business logic)
+│   │   └── exhibitsControllers.mjs  # Exhibit data API controller
 │   │
-│   ├── routes/                   # 路由配置
-│   │   └── routes.mjs            # REST API 路由（供外部客户端使用）
+│   ├── routes/                   # Route config
+│   │   └── routes.mjs            # REST API routes (used by Unity client)
 │   │
-│   ├── utils/                    # 工具函数
-│   │   ├── vuforiaAPI.mjs        # Vuforia API 封装类
-│   │   ├── cloudinaryHelper.mjs  # Cloudinary 图片删除工具
-│   │   └── mongoosePatches.mjs   # AdminJS Mongoose 补丁（修复数组字段崩溃问题）
+│   ├── utils/                    # Utility functions
+│   │   ├── vuforiaAPI.mjs        # Vuforia API wrapper class
+│   │   ├── cloudinaryHelper.mjs  # Cloudinary image deletion helper
+│   │   └── mongoosePatches.mjs   # Fix for a bug in the AdminJS Mongoose adapter
 │   │
-│   └── admin/                    # AdminJS 管理后台配置
-│       ├── index.mjs             # AdminJS 主配置文件
-│       ├── components.mjs        # 组件加载器配置
+│   └── admin/                    # AdminJS admin panel config
+│       ├── index.mjs             # Main AdminJS config file
+│       ├── components.mjs        # Component loader config
 │       │
-│       ├── resources/            # 资源配置
-│       │   └── exhibits.mjs      # 展品资源配置（字段、显示规则）
+│       ├── resources/            # Resource config
+│       │   └── exhibits.mjs      # Exhibit resource config (fields, display rules)
 │       │
-│       └── actions/              # 数据操作钩子（Hooks）
-│           ├── exhibitsNew.mjs   # 新建展品时的处理逻辑
-│           ├── exhibitsEdit.mjs  # 编辑展品时的处理逻辑
-│           └── exhibitsDelete.mjs # 删除展品时的处理逻辑
+│       └── actions/              # Data operation hooks
+│           ├── exhibitsNew.mjs   # Logic that runs when creating an exhibit
+│           ├── exhibitsEdit.mjs  # Logic that runs when editing an exhibit
+│           └── exhibitsDelete.mjs # Logic that runs when deleting an exhibit
 │
-├── .env                          # 环境变量配置文件
-├── package.json                  # 项目依赖配置
-└── readme.md                     # 项目文档（本文件）
+├── .env                          # Environment variables
+├── package.json                  # Project dependencies
+└── readme.md                     # This file
 ```
 
 ---
 
-## 📄 文件功能详解
+## Module Breakdown
 
-### 🔹 根目录
+### `components/` — AdminJS Frontend Components
 
-#### `components/` - AdminJS 前端组件
-这些是 AdminJS 管理后台使用的 React 组件，用于自定义界面。
+I wrote a set of custom React components for the AdminJS admin panel to replace the default field display and upload UI. They're split into five subfolders.
 
-| 文件 | 功能 |
-|------|------|
-| `upload-image.jsx` | 多图片上传组件，用于上传展品的展示图片 |
-| `show-image.jsx` | 图片展示组件，在查看页面显示已上传的图片 |
-| `upload-marker.jsx` | AR Marker 上传组件（单张图片） |
-| `show-marker.jsx` | AR Marker 展示组件，显示 Marker 识别图 |
+**`core/`** — Base components, not registered directly in AdminJS, but used by other components
 
----
+| File | Description |
+|------|-------------|
+| `EditField.jsx` | Generic editable field supporting both `input` and `textarea`. Comes with two presets: `EditTitle` (green) and `EditIntroduction` (orange textarea) |
+| `ShowField.jsx` | Generic read-only field display, supports both inline and block layout. Comes with three presets: `ShowTitle`, `ShowIntroduction`, `ShowUpdatedAt` |
+| `ShowImage.jsx` | Image carousel component, exports `ShowImages`, used by `show/images.jsx` |
 
-### 🔹 `server/` 目录
+**`dashboard/`**
 
-#### `server.mjs` - 主入口文件
-项目的启动文件，负责：
-- 加载环境变量
-- 初始化 Express 应用
-- 连接数据库和第三方服务
-- 挂载 AdminJS 和 API 路由
-- 启动服务器
+| File | Description |
+|------|-------------|
+| `index.jsx` | Custom admin homepage that shows the total number of exhibits and provides quick links to create an exhibit, manage the list, or log out |
 
-**代码结构：**
-```javascript
-1. 加载配置 (MongoDB, Cloudinary, Vuforia)
-2. 创建 Express 应用
-3. 挂载管理后台和 API 路由
-4. 启动服务器监听端口 5000
-```
+**`edit/`** — Edit page components (used in the create/edit exhibit form)
 
----
+| File | Description |
+|------|-------------|
+| `title.jsx` | Exhibit title input field |
+| `introduction.jsx` | Exhibit description multi-line textarea |
 
-#### `config/` - 配置模块
-将第三方服务的初始化逻辑独立出来，便于管理和复用。
+**`show/`** — Show page components (used when viewing exhibit details)
 
-| 文件 | 功能 | 导出内容 |
-|------|------|----------|
-| `database.mjs` | MongoDB 数据库连接 | `connectDatabase(uri)` - 连接数据库的异步函数 |
-| `cloudinary.mjs` | Cloudinary 图片云存储配置 | `configureCloudinary(config)` - 配置函数<br>`cloudinary` - Cloudinary SDK 实例 |
-| `vuforia.mjs` | Vuforia AR 云识别初始化 | `initializeVuforia(accessKey, secretKey)` - 返回 VuforiaAPI 实例 |
+| File | Description |
+|------|-------------|
+| `title.jsx` | Display exhibit title |
+| `introduction.jsx` | Display exhibit description text |
+| `updated-at.jsx` | Display last updated time |
+| `images.jsx` | Display multiple exhibit images |
+| `marker.jsx` | Display the Marker image and a button to check its Vuforia tracking rating (0–5) in real time |
 
----
+**`upload/`** — Upload components (used in the create/edit exhibit form)
 
-#### `models/` - 数据模型
-定义 MongoDB 数据结构（Mongoose Schema）。
-
-| 文件 | 功能 |
-|------|------|
-| `exhibitsModels.mjs` | 展品数据模型，定义字段：<br>- `exhibitsName`: 展品名称<br>- `imageUrls`: 展品图片 URL 数组<br>- `description`: 展品描述<br>- `markerImageUrl`: AR Marker 图片 URL<br>- `vuforiaMarkerName`: Vuforia 云数据库中的 Marker ID |
+| File | Description |
+|------|-------------|
+| `image.jsx` | Multi-image upload with preview, ability to delete existing images, file size indicators, and a red warning for files over 10MB |
+| `marker.jsx` | Single AR Marker image upload with instant preview on selection, and shows the current Marker when editing |
 
 ---
 
-#### `controllers/` - 控制器
-处理 REST API 的业务逻辑。
+### `server/server.mjs` — Main Entry Point
 
-| 文件 | 功能 |
-|------|------|
-| `exhibitsControllers.mjs` | 导出 `getExhibit(req, res)` 函数<br>根据查询参数 `exhibitsName` 返回展品数据<br>**用途：供 Unity 或其他客户端调用** |
+The startup entry for the service. It runs the following steps in order:
+
+1. Load environment variables
+2. Connect to MongoDB, configure Cloudinary, initialize Vuforia
+3. Create the Express app, mount AdminJS and API routes
+4. Start the server and listen on port 5000
 
 ---
 
-#### `routes/` - 路由配置
-定义 REST API 的 URL 路径。
+### `config/` — Third-Party Service Config
 
-| 文件 | 功能 |
-|------|------|
-| `routes.mjs` | 定义 API 路由：<br>`GET /get?exhibitsName=xxx` - 获取指定展品数据 |
+Each of the three third-party services has its own initialization file to keep things tidy.
 
-**使用示例（Unity C#）：**
+| File | Description | Exports |
+|------|-------------|---------|
+| `database.mjs` | MongoDB connection | `connectDatabase(uri)` |
+| `cloudinary.mjs` | Cloudinary image storage config | `configureCloudinary(config)`, `cloudinary` instance |
+| `vuforia.mjs` | Vuforia AR cloud recognition init | `initializeVuforia(accessKey, secretKey)` |
+
+---
+
+### `models/exhibitsModels.mjs` — Exhibit Data Model
+
+Defines the structure of exhibit data in MongoDB (Mongoose Schema):
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `title` | String | Exhibit name, must be unique |
+| `introduction` | String | Exhibit description text |
+| `images` | [String] | Array of Cloudinary URLs for exhibit images |
+| `targetId` | String | Marker Target ID returned by Vuforia |
+| `markerImageUrl` | String | Cloudinary URL for the AR Marker image |
+| `createdAt` / `updatedAt` | Date | Timestamps automatically managed by Mongoose |
+
+---
+
+### `controllers/exhibitsControllers.mjs` — API Controller
+
+Three controller functions, one for each API endpoint:
+
+| Function | Description |
+|----------|-------------|
+| `getExhibit` | Returns the full exhibit data by `targetId` |
+| `checkExhibit` | Returns only the `updatedAt` timestamp, used by the client to decide whether to refresh the cache |
+| `getMarkerRating` | Queries Vuforia for the Marker's recognition quality rating |
+
+---
+
+### `routes/routes.mjs` — API Routes
+
+| Route | Description |
+|-------|-------------|
+| `GET /get?targetId=xxx` | Get full exhibit data |
+| `GET /check?targetId=xxx` | Check if exhibit data has been updated |
+| `GET /marker-rating?targetId=xxx` | Get Marker recognition rating |
+
+**Unity usage example (C#):**
+
+The Unity client calls through an `APIManager` singleton. The `baseURL` is configured in the Inspector (defaults to `http://localhost:5000` for local development, changed to the Railway domain after deployment):
+
 ```csharp
-string url = "http://localhost:5000/get?exhibitsName=展品A";
-UnityWebRequest request = UnityWebRequest.Get(url);
-await request.SendWebRequest();
+// Usage example
+APIManager.Instance.GetExhibitData(
+    targetId: "abc123",
+    onSuccess: (data) => { /* use data.title, data.introduction, etc. */ },
+    onError:   (err)  => { Debug.LogError(err); }
+);
+```
+
+`APIManager.cs` uses a Coroutine + `UnityWebRequest` internally:
+
+```csharp
+// GET /get?targetId=abc123  →  returns full exhibit data (ExhibitData JSON)
+string url = $"{baseURL}/get?targetId=abc123";
+
+using (UnityWebRequest request = UnityWebRequest.Get(url))
+{
+    request.timeout = 10;
+    yield return request.SendWebRequest();
+
+    if (request.result != UnityWebRequest.Result.Success)
+    {
+        Debug.LogError($"[APIManager] Request failed: {request.error}");
+        yield break;
+    }
+
+    string json = request.downloadHandler.text;
+    ExhibitData data = JsonUtility.FromJson<ExhibitData>(json);
+}
 ```
 
 ---
 
-#### `utils/` - 工具函数
-封装常用的辅助功能。
+### `utils/` — Utility Functions
 
-| 文件 | 功能 |
-|------|------|
-| `vuforiaAPI.mjs` | 封装 Vuforia Web Services API<br>- 上传 Marker 到 Vuforia 云数据库<br>- 删除 Vuforia 云数据库中的 Marker |
-| `cloudinaryHelper.mjs` | Cloudinary 图片管理工具<br>- `getPublicIdFromUrl(url)`: 从 URL 提取图片 ID<br>- `deleteCloudinaryImage(url)`: 删除 Cloudinary 图片 |
-| `mongoosePatches.mjs` | 修复 AdminJS Mongoose 适配器的 bug<br>解决数组字段导致的崩溃问题（subProperties, type, reference） |
-
----
-
-#### `admin/` - AdminJS 管理后台
-
-##### `admin/index.mjs` - AdminJS 主配置
-创建 AdminJS 实例，注册 Mongoose 适配器，加载资源配置。
-
-##### `admin/components.mjs` - 组件加载器
-注册前端 React 组件，提供给 AdminJS 使用。
-
-##### `admin/resources/` - 资源配置
-定义 AdminJS 中每个资源（数据表）的配置。
-
-| 文件 | 功能 |
-|------|------|
-| `exhibits.mjs` | 展品资源配置：<br>- 定义字段的显示规则（列表/编辑/查看页面）<br>- 绑定自定义组件（上传图片、显示图片等）<br>- 关联 Action 钩子（新建/编辑/删除） |
-
-**配置内容：**
-- `properties`: 字段配置（哪些字段在哪些页面显示）
-- `actions`: 绑定增删改查的钩子函数
-
-##### `admin/actions/` - 数据操作钩子
-在 AdminJS 执行增删改查操作时，自动触发的钩子函数。
-
-| 文件 | 功能 | 触发时机 |
-|------|------|----------|
-| `exhibitsNew.mjs` | 新建展品时的处理逻辑 | 点击"创建"按钮提交表单时 |
-| `exhibitsEdit.mjs` | 编辑展品时的处理逻辑 | 点击"保存"按钮提交表单时 |
-| `exhibitsDelete.mjs` | 删除展品时的处理逻辑 | 点击"删除"按钮或批量删除时 |
-
-**主要功能：**
-- 上传图片到 Cloudinary
-- 上传 Marker 到 Vuforia
-- 删除旧图片/Marker
-- 处理表单数据转换
+| File | Description |
+|------|-------------|
+| `vuforiaAPI.mjs` | Wraps the Vuforia Web Services API, handles uploading and deleting Markers |
+| `cloudinaryHelper.mjs` | Extracts image IDs from URLs and deletes images from Cloudinary |
+| `mongoosePatches.mjs` | Fixes a crash in the AdminJS Mongoose adapter when handling array fields |
 
 ---
 
-## 🔧 环境变量配置
+### `admin/` — AdminJS Admin Panel Config
 
-`.env` 文件包含以下配置：
+- **`index.mjs`**: Creates the AdminJS instance, registers the Mongoose adapter, loads resource config
+- **`components.mjs`**: Registers the custom React components I wrote
+- **`resources/exhibits.mjs`**: Configures how exhibits appear on each admin page (list/edit/show), including field display rules and custom component bindings
+- **`actions/`**: Three hook files that fire automatically when create/edit/delete operations are triggered in the admin panel, handling image and Marker uploads and deletions
+
+| File | When it fires |
+|------|---------------|
+| `exhibitsNew.mjs` | When the create form is submitted |
+| `exhibitsEdit.mjs` | When the save form is submitted |
+| `exhibitsDelete.mjs` | When an exhibit is deleted (single or bulk) |
+
+---
+
+## Environment Variables
+
+Before running, create a `.env` file in the project root:
 
 ```env
-# MongoDB 数据库连接字符串
+# MongoDB
 MONGODB_URI=mongodb+srv://...
 
-# Cloudinary 图片云存储
+# Cloudinary
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 
-# Vuforia AR 云识别
+# Vuforia
 VUFORIA_SERVER_ACCESS_KEY=your_access_key
 VUFORIA_SERVER_SECRET_KEY=your_secret_key
+
+# AdminJS login credentials
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your_password
+
+# Cookie signing secret (any random string)
+ADMIN_COOKIE_SECRET=your_random_secret
 ```
 
 ---
 
-## 🚀 运行项目
+## Running Locally
 
-### 安装依赖
 ```bash
+# Install dependencies
 npm install
-```
 
-### 启动服务器
-```bash
+# Start the server
 node server/server.mjs
 ```
 
-### 访问地址
-- **管理后台**: http://localhost:5000/admin
-- **API 接口**: http://localhost:5000/get?exhibitsName=xxx
+Once running, you can access:
+- **Admin panel**: http://localhost:5000/admin
+- **API**: http://localhost:5000/get?targetId=xxx
 
 ---
 
-## 📊 数据流程图
+## Data Flow
 
-### 管理后台上传流程
-```
-用户在 AdminJS 上传图片/Marker
-    ↓
-exhibitsNew.mjs / exhibitsEdit.mjs 处理
-    ↓
-上传到 Cloudinary（图片存储）
-    ↓
-上传到 Vuforia（Marker 识别）
-    ↓
-保存 URL 和 ID 到 MongoDB
-```
+### Adding an Exhibit via Admin Panel
 
-### Unity 客户端获取数据流程
 ```
-Unity 发送 HTTP GET 请求
+Fill in the form and upload images/Marker in AdminJS
     ↓
-routes.mjs 路由匹配
+the action hook in exhibitsNew.mjs / exhibitsEdit.mjs runs
     ↓
-exhibitsControllers.mjs 查询数据库
+Images are uploaded to Cloudinary, image URLs are returned
     ↓
-返回 JSON 数据给 Unity
+Marker image is uploaded to Vuforia, targetId is returned
     ↓
-Unity 解析数据，下载图片/Marker
+URLs and targetId are saved to MongoDB
 ```
 
----
+### Unity Client Fetching Exhibit Data
 
-## 🎯 为什么把管理后台和 API 放在一起？
-
-这是一个常见且合理的架构模式：
-
-✅ **共享数据模型** - 管理后台和 API 使用同一个数据库和模型
-✅ **共享配置** - Cloudinary、Vuforia、MongoDB 配置复用
-✅ **部署简单** - 只需要部署一个 Node.js 服务器
-✅ **代码复用** - 工具函数（如图片删除）可以共享
-
-如果项目规模扩大，可以拆分成：
-- `admin-server`: 管理后台
-- `api-server`: 供客户端调用的 API
+```
+Unity scans an AR Marker and gets the targetId
+    ↓
+Sends an HTTP GET request to /get?targetId=xxx
+    ↓
+Server queries MongoDB and returns JSON data
+    ↓
+Unity parses the data, downloads images, and displays them
+```
 
 ---
 
-## 📝 开发建议
+## API Reference
 
-### 添加新的展品字段
-1. 修改 `server/models/exhibitsModels.mjs` 添加新字段
-2. 修改 `server/admin/resources/exhibits.mjs` 配置字段显示规则
-
-### 添加新的 API 接口
-1. 在 `server/controllers/exhibitsControllers.mjs` 添加控制器函数
-2. 在 `server/routes/routes.mjs` 添加路由规则
-
-### 添加新的资源（数据表）
-1. 在 `server/models/` 创建新的模型文件
-2. 在 `server/admin/resources/` 创建新的资源配置
-3. 在 `server/admin/index.mjs` 注册新资源
+All endpoints use `GET` requests and require no authentication.
 
 ---
 
-## 📚 技术栈
+### GET `/get`
 
-- **后端框架**: Express.js
-- **数据库**: MongoDB + Mongoose
-- **管理后台**: AdminJS
-- **图片存储**: Cloudinary
-- **AR 识别**: Vuforia Web Services
-- **前端组件**: React (JSX)
+Returns the full data for an exhibit.
+
+**Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `targetId` | string | Yes | Target ID returned by Vuforia |
+
+**Request example**
+```
+GET /get?targetId=abc123def456
+```
+
+**Success response** `200 OK`
+```json
+{
+  "_id": "64f1a2b3c4d5e6f7a8b9c0d1",
+  "title": "Narrow Gauge Train",
+  "introduction": "This is a narrow gauge train from northern England...",
+  "images": [
+    "https://res.cloudinary.com/xxx/image/upload/v1/sample1.jpg",
+    "https://res.cloudinary.com/xxx/image/upload/v1/sample2.jpg"
+  ],
+  "targetId": "abc123def456",
+  "markerImageUrl": "https://res.cloudinary.com/xxx/image/upload/v1/marker.jpg",
+  "createdAt": "2024-01-01T00:00:00.000Z", // when the exhibit was first added
+  "updatedAt": "2024-06-01T12:00:00.000Z"  // when it was last modified; Unity uses this to check if cache needs updating
+}
+```
+
+**If exhibit doesn't exist** `200 OK`
+```json
+{}
+```
 
 ---
 
-## 📮 联系方式
+### GET `/check`
 
-如有问题，请联系开发者或提交 Issue。
+Returns only the `updatedAt` timestamp for an exhibit, to support client-side caching.
+
+When a visitor scans an exhibit for the first time, the client fetches the full data via `/get` and saves it to the device. On subsequent scans of the same exhibit, it calls `/check` first to compare timestamps — if the timestamp matches the cached version, it uses the cache; if the server has newer data, it re-fetches via `/get`. This avoids sending the full image URLs and text every single scan.
+
+**Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `targetId` | string | Yes | Target ID returned by Vuforia |
+
+**Success response** `200 OK`
+```json
+{
+  "updatedAt": "2024-06-01T12:00:00.000Z"
+}
+```
+
+**If exhibit doesn't exist** `404 Not Found`
+```json
+{
+  "updatedAt": ""
+}
+```
+
+---
+
+### GET `/marker-rating`
+
+Queries Vuforia for the tracking rating (0–5) of a given Marker. A higher rating means more stable recognition. I use this endpoint in the admin panel to show each exhibit Marker's tracking rating.
+
+**Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `targetId` | string | Yes | Target ID returned by Vuforia |
+
+**Success response** `200 OK`
+```json
+{
+  "status": "success",
+  "trackingRating": 4,
+  "name": "Narrow Gauge Train"
+}
+```
+
+**Error responses**
+
+| Status | Description |
+|--------|-------------|
+| `400` | `targetId` not provided |
+| `404` | Target not found in Vuforia |
+| `500` | Vuforia service request failed |
+
+---
+
+## Deployment (Railway)
+
+I deployed this service on Railway, with automatic deployments triggered from the GitHub repository.
+
+### First-Time Deployment
+
+1. Push the code to a GitHub repository
+2. Go to [Railway](https://railway.app), create a new project, choose **Deploy from GitHub repo**, and connect the repository
+3. Railway will automatically detect `package.json` and run `npm start`
+4. Go to the project's **Variables** page and add all the environment variables listed above
+5. Once added, click **Deploy**. Railway will assign a domain when deployment is complete.
+
+### Updating After Deployment
+
+Push new commits to GitHub and Railway will automatically detect the changes and redeploy.
+
+### Deployed URLs
+
+- **Admin panel**: `https://web-app-production-a5fe.up.railway.app/admin`
+- **API**: `https://web-app-production-a5fe.up.railway.app/get?targetId=xxx`
+
+---
+
+## Tech Stack
+
+| Category | Technology |
+|----------|------------|
+| Backend framework | Express.js |
+| Database | MongoDB + Mongoose |
+| Admin panel | AdminJS |
+| Image storage | Cloudinary |
+| AR recognition | Vuforia Web Services |
+| Admin UI components | React (JSX) |
+| Deployment | Railway |

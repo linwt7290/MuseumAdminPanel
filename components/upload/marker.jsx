@@ -102,7 +102,17 @@ const UploadMarker = (props) => {
       )}
 
       {!preview && !oldMarkerImage && (
-        <p style={{ color: "#999", fontSize: "14px" }}>Please upload marker's image. </p>
+        <div style={{ color: "#999", fontSize: "14px", lineHeight: "1.6" }}>
+          <p style={{ marginBottom: "6px" }}>No marker uploaded yet.</p>
+          <p style={{ marginBottom: "4px", fontWeight: "600", color: "#666" }}>Requirements:</p>
+          <ul style={{ margin: "0", paddingLeft: "18px" }}>
+            <li>Each exhibit must have a <strong>unique</strong> marker — no two exhibits can share the same image.</li>
+            <li>Use images that are <strong>rich in detail and texture</strong>. Avoid plain colors, simple shapes, or repetitive patterns.</li>
+            <li>Avoid <strong>symmetrical</strong> images — Vuforia struggles with them.</li>
+            <li>Recommended minimum size: <strong>320 × 320 px</strong>.</li>
+            <li>After uploading, check the tracking rating on the exhibit detail page — aim for <strong>3 stars or above</strong>.</li>
+          </ul>
+        </div>
       )}
     </div>
   );
