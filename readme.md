@@ -107,15 +107,15 @@ I wrote a set of custom React components for the AdminJS admin panel to replace 
 
 | File | Description |
 |------|-------------|
-| `EditField.jsx` | Generic editable field supporting both `input` and `textarea`. Comes with two presets: `EditTitle` (green) and `EditIntroduction` (orange textarea) |
-| `ShowField.jsx` | Generic read-only field display, supports both inline and block layout. Comes with three presets: `ShowTitle`, `ShowIntroduction`, `ShowUpdatedAt` |
-| `ShowImage.jsx` | Image carousel component, exports `ShowImages`, used by `show/images.jsx` |
+| `EditField.jsx` | Generic editable field supporting both input and textarea elements. Comes with two presets: EditTitle (green) and EditIntroduction (orange textarea) |
+| `ShowField.jsx` | Generic read-only field display, supports both inline and block layout. Comes with three presets: ShowTitle, ShowIntroduction, ShowUpdatedAt |
+| `ShowImage.jsx` | Image carousel component, exports ShowImages, used by show/images.jsx |
 
 **`dashboard/`**
 
 | File | Description |
 |------|-------------|
-| `index.jsx` | Custom admin homepage that shows the total number of exhibits and provides quick links to create an exhibit, manage the list, or log out |
+| `index.jsx` | Custom admin dashboard that shows the total number of exhibits and provides quick links to create an exhibit, manage the list, or log out |
 
 **`edit/`** — Edit page components (used in the create/edit exhibit form)
 
@@ -172,7 +172,7 @@ Defines the structure of exhibit data in MongoDB (Mongoose Schema):
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `title` | String | Exhibit name, must be unique |
+| `title` | String | Exhibit name |
 | `introduction` | String | Exhibit description text |
 | `images` | [String] | Array of Cloudinary URLs for exhibit images |
 | `targetId` | String | Marker Target ID returned by Vuforia |
@@ -272,20 +272,20 @@ Before running, create a `.env` file in the project root:
 MONGODB_URI=mongodb+srv://...
 
 # Cloudinary
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
+CLOUDINARY_CLOUD_NAME=my_cloud_name
+CLOUDINARY_API_KEY=my_api_key
+CLOUDINARY_API_SECRET=my_api_secret
 
 # Vuforia
-VUFORIA_SERVER_ACCESS_KEY=your_access_key
-VUFORIA_SERVER_SECRET_KEY=your_secret_key
+VUFORIA_SERVER_ACCESS_KEY=my_access_key
+VUFORIA_SERVER_SECRET_KEY=my_secret_key
 
 # AdminJS login credentials
 ADMIN_EMAIL=admin@example.com
-ADMIN_PASSWORD=your_password
+ADMIN_PASSWORD=my_password
 
 # Cookie signing secret (any random string)
-ADMIN_COOKIE_SECRET=your_random_secret
+ADMIN_COOKIE_SECRET=my_random_secret
 ```
 
 ---
