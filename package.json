@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "start": "node server/server.mjs"
+    "start": "node server/server.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@adminjs/express": "^6.1.1",
@@ -21,5 +23,9 @@
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-quill": "^2.0.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.2.2",
+    "vitest": "^3.2.4"
   }
 }

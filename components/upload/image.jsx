@@ -63,21 +63,20 @@ const UploadImage = (props) => {
   useEffect(() => {
     if (!initialized) return;
 
-    // build the data object to send to the backend
+    // build a JSON record of all current images before submitting
+    // tells the server which images are new uploads and which are existing ones to keep
     const imagesData = images.map((img) => ({
       url: img.isNew ? "" : img.previewUrl,
       isNew: img.isNew,
     }));
 
     const jsonData = JSON.stringify(imagesData);
-    console.log("📸 Syncing imagesData:", jsonData);
+    console.log("Syncing imagesData:", jsonData);
 
     if (onChangeRef.current) {
-      // pass images metadata as a JSON string
       onChangeRef.current("imagesData", jsonData);
 
-      // register each new file with its index so server gets uploadImages.0, uploadImages.1, etc.
-      // index stays sequential even after deletions — no gaps
+      // register new files in order so the server can match each file
       const newImages = images.filter((img) => img.isNew);
       newImages.forEach((img, i) => {
         if (img.file) {
