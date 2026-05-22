@@ -47,7 +47,7 @@ export function createAdminJS(vuforiaAPI) {
           components: {
             Login: {
               welcomeHeader: 'Welcome',
-              welcomeMessage: 'This is the AR exhibit management system for Narrow Gauge Railway Museum. Please sign in with your administrator credentials to continue.',
+              welcomeMessage: 'This is the AR exhibit management system for Narrow Gauge Railway Museum. Please sign in with your administrator credentials to continue. (Account: admin / Password: Adminpassword321)',
               properties: {
                 email: 'Account',
               },
